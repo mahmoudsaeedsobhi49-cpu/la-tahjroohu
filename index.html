@@ -182,6 +182,15 @@ h1{color:var(--gold);font-size:34px}
 .city-row select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid rgba(212,166,70,.4);background:#0B2C74;color:#F7F1E3;flex:1 1 140px;min-width:0}
 .settings summary span{color:var(--gold,#D4A646)}
 </style>
+<style id="backup-v1">
+.backup{background:var(--surface);border:1px solid rgba(212,166,70,.35);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.backup h2{font-size:17px;margin:0;color:var(--gold,#D4A646)}
+.bk-row{display:flex;flex-wrap:wrap;gap:8px}
+.bk-row label.btn{display:inline-block;cursor:pointer}
+.backup textarea{font:inherit;font-size:13px;width:100%;margin-top:8px;padding:8px;border-radius:8px;border:1px solid rgba(212,166,70,.4);background:#0B2C74;color:#F7F1E3}
+.bk-restore summary{cursor:pointer;color:var(--muted);font-size:14px}
+.backup .status{padding:0}
+</style>
 <style id="compact-v1">
 /* مربعات وتابات أصغر على قد محتواها */
 .kpis{grid-template-columns:repeat(3,1fr);gap:6px}
@@ -252,8 +261,27 @@ h1{color:var(--gold);font-size:34px}
   <section class="stats" id="stats" aria-label="إحصاءات"></section>
 
   <p class="note">قِصار متتالية من المصحف، مقطع مع كل صلاة، وتكمل كل يوم من حيث وقفت. تعمل بدون إنترنت بعد أول فتح.</p>
+  <section class="backup" aria-label="نسخة احتياطية">
+    <h2>نسخة احتياطية من تقدّمك</h2>
+    <p class="note">تقدّمك محفوظ على هذا الموبايل فقط. قبل ما تغيّر الموبايل أو المتصفح، احفظ نسخة وابعتها لنفسك (واتساب مثلًا)، وافتحها على الجهاز الجديد.</p>
+    <div class="bk-row">
+      <button type="button" class="btn primary" id="bk-save">احفظ تقدّمي (ملف)</button>
+      <button type="button" class="btn" id="bk-copy">انسخ كود التقدّم</button>
+    </div>
+    <details class="bk-restore">
+      <summary>استرجاع تقدّم محفوظ</summary>
+      <div class="bk-row">
+        <label class="btn" for="bk-file">اختر ملف النسخة</label>
+        <input type="file" id="bk-file" accept=".json,.txt,application/json,text/plain" hidden>
+      </div>
+      <textarea id="bk-code" rows="3" placeholder="أو الصق كود التقدّم هنا"></textarea>
+      <button type="button" class="btn" id="bk-restore">استرجاع</button>
+    </details>
+    <p class="status" id="bk-status"></p>
+  </section>
+
   <p class="note" id="batch-note"></p>
-  <p class="note" id="save-note">التقدم محفوظ على هذا الجهاز فقط (في المتصفح). إذا مسحت بيانات المتصفح يضيع التقدم.</p>
+  <p class="note" id="save-note">التقدم محفوظ على هذا الجهاز فقط (في المتصفح). إذا مسحت بيانات المتصفح يضيع التقدم، فاحفظ نسخة احتياطية من فوق.</p>
 </div>
 
 <script>
@@ -893,6 +921,7 @@ function buildCity(){
     document.getElementById("city-name").textContent = "· " + LOC.name;
     document.getElementById("city-note").textContent = "المواعيد محسوبة لـ" + cityLabel() + ".";
   };
+  sel.addEventListener("lt-sync", sync);
   const apply = v => { setLocation(v); state = normalize(state); save(); render(); lastSig = sigNow(); sync(); };
   sel.addEventListener("change", () => { if(sel.value === "geo") return; const c = CITIES[+sel.value]; apply({name:c[0], lat:c[1], lng:c[2], tz:c[3], m:c[4]}); say("تم ضبط المواعيد على " + c[0] + "."); });
   document.getElementById("btn-geo").addEventListener("click", () => {
@@ -911,6 +940,69 @@ function buildCity(){
     }, () => { sync(); say("لم نتمكن من تحديد موقعك. اسمح بالوصول للموقع أو اختر مدينتك من القائمة."); }, {timeout:15000, maximumAge:3600000});
   });
   sync();
+}
+
+// نسخة احتياطية: حفظ التقدّم في ملف أو كود، واسترجاعه على جهاز آخر
+function bkSay(m){ document.getElementById("bk-status").textContent = m || ""; }
+function bkData(){ return {app:"la-tahjroohu", v:1, at:new Date().toISOString(), state:JSON.parse(JSON.stringify(state)), loc:LOC}; }
+function bkCode(){ return "LT1:" + btoa(unescape(encodeURIComponent(JSON.stringify(bkData())))); }
+function bkParse(text){
+  text = (text || "").trim();
+  let o = null;
+  try{
+    if(text.startsWith("LT1:")) o = JSON.parse(decodeURIComponent(escape(atob(text.slice(4).replace(/\s+/g, "")))));
+    else o = JSON.parse(text);
+  }catch(e){ return null; }
+  if(!o || o.app !== "la-tahjroohu" || !o.state || typeof o.state.next !== "number") return null;
+  return o;
+}
+let bkPending = null, bkTimer = null;
+function bkApply(o, key){
+  // ضغطتين للتأكيد حتى لا يُستبدل التقدّم الحالي بالخطأ
+  if(bkPending !== key){
+    bkPending = key; clearTimeout(bkTimer); bkTimer = setTimeout(() => { bkPending = null; bkSay(""); }, 8000);
+    const b = BLOCKS[o.state.next] ? BLOCKS[o.state.next].t : "";
+    bkSay("النسخة دي واقفة عند «" + b + "». اضغط الاسترجاع مرة كمان خلال ٨ ثواني للتأكيد، وده هيستبدل تقدّمك الحالي.");
+    return false;
+  }
+  bkPending = null; clearTimeout(bkTimer);
+  if(o.loc && Number.isFinite(o.loc.lat) && METHODS[o.loc.m]) setLocation(o.loc);
+  state = normalize(o.state); save(); viewing = pageIndexOfBlock(state.next); render(); lastSig = sigNow();
+  try{ document.getElementById("city-sel").dispatchEvent(new Event("lt-sync")); }catch(e){}
+  bkSay("تم استرجاع تقدّمك. المقطع التالي: «" + BLOCKS[state.next].t + "».");
+  return true;
+}
+function buildBackup(){
+  document.getElementById("bk-save").addEventListener("click", async () => {
+    const name = "la-tahjroohu-" + today() + ".json";
+    const blob = new Blob([JSON.stringify(bkData())], {type:"application/json"});
+    try{
+      const f = new File([blob], name, {type:"application/json"});
+      if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:"نسخة تقدّمي في لا تهجروه"}); bkSay("تم. احتفظ بالملف عشان تسترجعه بعدين."); return; }
+    }catch(e){ if(e && e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    bkSay("تم تنزيل الملف «" + name + "». ابعته لنفسك عشان تسترجعه على الجهاز الجديد.");
+  });
+  document.getElementById("bk-copy").addEventListener("click", async () => {
+    const c = bkCode();
+    try{ await navigator.clipboard.writeText(c); bkSay("تم نسخ الكود. الصقه في رسالة لنفسك، وعلى الجهاز الجديد الصقه في «استرجاع تقدّم محفوظ»."); }
+    catch(e){ const t = document.getElementById("bk-code"); t.value = c; t.closest("details").open = true; t.select(); bkSay("انسخ الكود اللي ظهر في الخانة."); }
+  });
+  document.getElementById("bk-file").addEventListener("change", async e => {
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    const txt = await f.text(); e.target.value = "";
+    if(!bkParse(txt)){ bkSay("الملف ده مش نسخة من «لا تهجروه»."); return; }
+    document.getElementById("bk-code").value = txt.trim();
+    bkPending = null;
+    bkSay("اتقرا الملف. اضغط «استرجاع» تحت.");
+  });
+  document.getElementById("bk-restore").addEventListener("click", () => {
+    const raw = document.getElementById("bk-code").value.trim();
+    const o = bkParse(raw);
+    if(!o){ bkSay("الكود مش صحيح. اتأكد إنك نسخته كامل."); return; }
+    if(bkApply(o, raw)) document.getElementById("bk-code").value = "";
+  });
 }
 function buildAdj(){
   const g = document.getElementById("adj-grid");
@@ -976,6 +1068,7 @@ setInterval(() => { if(state.day !== today()){ state = normalize(state); save();
 async function boot(){
   buildAdj();
   buildCity();
+  buildBackup();
   const local = readLocal();
   state = normalize(local || SEED);
   viewing = pageIndexOfBlock(state.next);
