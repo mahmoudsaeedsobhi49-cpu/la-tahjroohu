@@ -587,7 +587,6 @@ function renderStats(){
   const g = mk("div", {"class":"kpis"});
   g.append(kpi(nf.format(cur), "أيام متتالية الآن"), kpi(nf.format(best), "أطول سلسلة"), kpi(nf.format(full), "أيام كاملة (كل الخانات)"),
     kpi(nf.format(readH.length), "مقاطع قرأتها"), kpi(nf.format(verses), "آيات قرأتها"),
-    kpi(letters === null ? "قريبًا" : nf.format(letters), "حروف قرأتها"),
     kpi(nf.format(state.cycles), "دورات مكتملة"), kpi("صفحة " + nf.format(pg), "وصلت إليها (" + nf.format(pct) + "٪ من المقرر)"));
   el.append(g);
   const r = mk("div"); r.append(mk("h3", {}, "الالتزام بكل صلاة"));
