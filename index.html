@@ -210,7 +210,7 @@ h1{color:var(--gold);font-size:34px}
   </section>
 
   <section>
-    <p class="section-label">صلوات اليوم: تتحدد تلقائيًا، وتسجّلها بأزرار «قرأت» و«فاتتني» تحت</p>
+    <p class="section-label">صلوات اليوم: تتحدد تلقائيًا، وتسجّلها بأزرار «قرأت» و«فاتني مقطع» تحت</p>
     <div class="prayers" id="prayers"></div>
     <details class="settings">
       <summary>ضبط المواعيد</summary>
@@ -771,15 +771,15 @@ function render(){
     read.disabled = !gt.started;
     read.addEventListener("click", markRead);
     const also = alsoBtn();
-    const miss = mk("button", {"type":"button", "class":"btn", "id":"btn-miss"}, "فاتتني صلاة " + pname(cur));
+    const miss = mk("button", {"type":"button", "class":"btn", "id":"btn-miss"}, "فاتني مقطع صلاة " + pname(cur));
     miss.disabled = !gt.started;
     miss.addEventListener("click", markMissed);
     ac.append(read, also, miss);
     if(!gt.started) ac.append(mk("p", {"class":"note", "style":"width:100%"}, "وقت صلاة " + pname(cur) + " الساعة " + fmtMin(gt.s.mins[cur]) + "، ويفتح التسجيل وقتها."));
-    else ac.append(mk("p", {"class":"note", "style":"width:100%"}, "«فاتتني» متاحة من دخول وقت الصلاة، والمقطع يبقى للصلاة التالية (فرضًا أو سنة)."));
+    else ac.append(mk("p", {"class":"note", "style":"width:100%"}, "«فاتني مقطع» متاحة من دخول وقت الصلاة، والمقطع يبقى للصلاة التالية (فرضًا أو سنة)."));
   } else {
     const r0 = mk("button", {"type":"button", "class":"btn primary", "id":"btn-read"}, "قرأت"); r0.disabled = true;
-    const m0 = mk("button", {"type":"button", "class":"btn", "id":"btn-miss"}, "فاتتني"); m0.disabled = true;
+    const m0 = mk("button", {"type":"button", "class":"btn", "id":"btn-miss"}, "فاتني مقطع"); m0.disabled = true;
     ac.append(r0, alsoBtn(), m0);
     ac.append(mk("p", {"class":"note", "style":"width:100%"}, "انتهت صلوات اليوم. يبدأ يوم جديد مع الفجر من المقطع التالي."));
   }
