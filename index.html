@@ -176,6 +176,12 @@ h1{color:var(--gold);font-size:34px}
 .heat i[data-l="5"]{background:#D4A646;color:#021E5F}
 .mhead input,.mhead select,.adj-grid input{background:#0B2C74;color:#F7F1E3;border-color:rgba(212,166,70,.4)}
 </style>
+<style id="city-v1">
+.city-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.city-row label{font-size:13px;color:var(--muted)}
+.city-row select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid rgba(212,166,70,.4);background:#0B2C74;color:#F7F1E3;flex:1 1 140px;min-width:0}
+.settings summary span{color:var(--gold,#D4A646)}
+</style>
 <style id="compact-v1">
 /* مربعات وتابات أصغر على قد محتواها */
 .kpis{grid-template-columns:repeat(3,1fr);gap:6px}
@@ -230,8 +236,14 @@ h1{color:var(--gold);font-size:34px}
     <p class="section-label">صلوات اليوم: تتحدد تلقائيًا، وتسجّلها بأزرار «قرأت» و«فاتني مقطع» تحت</p>
     <div class="prayers" id="prayers"></div>
     <details class="settings">
-      <summary>ضبط المواعيد</summary>
-      <p class="note">المواعيد محسوبة تلقائيًا للقاهرة (طريقة الهيئة المصرية العامة للمساحة) وقد تختلف دقيقة أو دقيقتين عن مسجدك. عدّل الدقائق لكل صلاة (من −٣٠ إلى ٣٠).</p>
+      <summary>المدينة وضبط المواعيد <span id="city-name"></span></summary>
+      <div class="city-row">
+        <label for="city-sel">المدينة</label>
+        <select id="city-sel"></select>
+        <button type="button" class="btn" id="btn-geo">حدّد موقعي تلقائيًا</button>
+      </div>
+      <p class="note" id="city-note"></p>
+      <p class="note">قد تختلف المواعيد دقيقة أو دقيقتين عن مسجدك. عدّل الدقائق لكل صلاة (من −٣٠ إلى ٣٠).</p>
       <div class="adj-grid" id="adj-grid"></div>
     </details>
   </section>
@@ -348,7 +360,56 @@ const need = iso => isFri(iso) ? NP - 2 : NP - 1;   // قبلية العصر ل�
 const pname = i => (i === 4 && state && isFri(state.day)) ? "الجمعة" : PRAYERS[i];
 const LS_KEY = "qisar-progress-v2";
 const nf = new Intl.NumberFormat("ar-EG");
-const LAT=30.0444, LNG=31.2357, TZNAME="Africa/Cairo";
+// المدن وطرق الحساب: f = زاوية الفجر، i = زاوية العشاء أو im = دقائق بعد المغرب
+const METHODS = {
+  egypt:{n:"الهيئة المصرية العامة للمساحة", f:19.5, i:17.5},
+  umm:{n:"أم القرى (مكة)", f:18.5, im:90},
+  mwl:{n:"رابطة العالم الإسلامي", f:18, i:17},
+  gulf:{n:"الخليج", f:19.5, im:90},
+  kuwait:{n:"الكويت", f:18, i:17.5},
+  qatar:{n:"قطر", f:18, im:90},
+  uae:{n:"الإمارات", f:18.2, i:18.2},
+  jordan:{n:"الأردن", f:18, i:18},
+  turkey:{n:"تركيا (ديانت)", f:18, i:17},
+  morocco:{n:"المغرب", f:19, i:17},
+  algeria:{n:"الجزائر", f:18, i:17},
+  tunisia:{n:"تونس", f:18, i:18},
+  karachi:{n:"كراتشي", f:18, i:18},
+  isna:{n:"أمريكا الشمالية (ISNA)", f:15, i:15},
+  france:{n:"فرنسا (UOIF)", f:12, i:12}
+};
+const CITIES = [
+  ["القاهرة",30.0444,31.2357,"Africa/Cairo","egypt"],["الجيزة",30.0131,31.2089,"Africa/Cairo","egypt"],["الإسكندرية",31.2001,29.9187,"Africa/Cairo","egypt"],
+  ["طنطا",30.7865,31.0004,"Africa/Cairo","egypt"],["المنصورة",31.0409,31.3785,"Africa/Cairo","egypt"],["الزقازيق",30.5877,31.502,"Africa/Cairo","egypt"],
+  ["دمنهور",31.0341,30.4682,"Africa/Cairo","egypt"],["كفر الشيخ",31.1107,30.9388,"Africa/Cairo","egypt"],["شبين الكوم",30.5590,31.0115,"Africa/Cairo","egypt"],
+  ["بنها",30.4660,31.1848,"Africa/Cairo","egypt"],["دمياط",31.4165,31.8133,"Africa/Cairo","egypt"],["بورسعيد",31.2653,32.3019,"Africa/Cairo","egypt"],
+  ["الإسماعيلية",30.5965,32.2715,"Africa/Cairo","egypt"],["السويس",29.9668,32.5498,"Africa/Cairo","egypt"],["العاشر من رمضان",30.2964,31.7453,"Africa/Cairo","egypt"],
+  ["السادس من أكتوبر",29.9285,30.9188,"Africa/Cairo","egypt"],["الفيوم",29.3084,30.8428,"Africa/Cairo","egypt"],["بني سويف",29.0661,31.0994,"Africa/Cairo","egypt"],
+  ["المنيا",28.0871,30.7618,"Africa/Cairo","egypt"],["أسيوط",27.1809,31.1837,"Africa/Cairo","egypt"],["سوهاج",26.5591,31.6957,"Africa/Cairo","egypt"],
+  ["قنا",26.1551,32.716,"Africa/Cairo","egypt"],["الأقصر",25.6872,32.6396,"Africa/Cairo","egypt"],["أسوان",24.0889,32.8998,"Africa/Cairo","egypt"],
+  ["الغردقة",27.2579,33.8116,"Africa/Cairo","egypt"],["شرم الشيخ",27.9158,34.33,"Africa/Cairo","egypt"],["مرسى مطروح",31.3543,27.2373,"Africa/Cairo","egypt"],
+  ["العريش",31.1316,33.7984,"Africa/Cairo","egypt"],
+  ["مكة المكرمة",21.3891,39.8579,"Asia/Riyadh","umm"],["المدينة المنورة",24.4672,39.6111,"Asia/Riyadh","umm"],["الرياض",24.7136,46.6753,"Asia/Riyadh","umm"],
+  ["جدة",21.4858,39.1925,"Asia/Riyadh","umm"],["الدمام",26.4207,50.0888,"Asia/Riyadh","umm"],["الكويت",29.3759,47.9774,"Asia/Kuwait","kuwait"],
+  ["دبي",25.2048,55.2708,"Asia/Dubai","uae"],["أبوظبي",24.4539,54.3773,"Asia/Dubai","uae"],["الدوحة",25.2854,51.531,"Asia/Qatar","qatar"],
+  ["المنامة",26.2285,50.586,"Asia/Bahrain","gulf"],["مسقط",23.588,58.3829,"Asia/Muscat","gulf"],["عمّان",31.9454,35.9284,"Asia/Amman","jordan"],
+  ["القدس",31.7683,35.2137,"Asia/Jerusalem","jordan"],["غزة",31.5017,34.4668,"Asia/Gaza","egypt"],["بيروت",33.8938,35.5018,"Asia/Beirut","mwl"],
+  ["دمشق",33.5138,36.2765,"Asia/Damascus","mwl"],["بغداد",33.3152,44.3661,"Asia/Baghdad","mwl"],["الخرطوم",15.5007,32.5599,"Africa/Khartoum","egypt"],
+  ["طرابلس (ليبيا)",32.8872,13.1913,"Africa/Tripoli","egypt"],["تونس",36.8065,10.1815,"Africa/Tunis","tunisia"],["الجزائر",36.7538,3.0588,"Africa/Algiers","algeria"],
+  ["الدار البيضاء",33.5731,-7.5898,"Africa/Casablanca","morocco"],["صنعاء",15.3694,44.191,"Asia/Aden","umm"],["إسطنبول",41.0082,28.9784,"Europe/Istanbul","turkey"],
+  ["كراتشي",24.8607,67.0011,"Asia/Karachi","karachi"],["كوالالمبور",3.139,101.6869,"Asia/Kuala_Lumpur","mwl"],["جاكرتا",-6.2088,106.8456,"Asia/Jakarta","mwl"],
+  ["لندن",51.5074,-0.1278,"Europe/London","mwl"],["باريس",48.8566,2.3522,"Europe/Paris","france"],["برلين",52.52,13.405,"Europe/Berlin","mwl"],
+  ["نيويورك",40.7128,-74.006,"America/New_York","isna"],["تورنتو",43.6532,-79.3832,"America/Toronto","isna"]
+];
+const TZ_METHOD = {"Africa/Cairo":"egypt","Asia/Riyadh":"umm","Asia/Aden":"umm","Asia/Kuwait":"kuwait","Asia/Dubai":"uae","Asia/Qatar":"qatar","Asia/Bahrain":"gulf","Asia/Muscat":"gulf","Asia/Amman":"jordan","Asia/Jerusalem":"jordan","Asia/Gaza":"egypt","Asia/Hebron":"egypt","Africa/Khartoum":"egypt","Africa/Tripoli":"egypt","Africa/Tunis":"tunisia","Africa/Algiers":"algeria","Africa/Casablanca":"morocco","Europe/Istanbul":"turkey","Asia/Karachi":"karachi","America/New_York":"isna","America/Chicago":"isna","America/Denver":"isna","America/Los_Angeles":"isna","America/Toronto":"isna","Europe/Paris":"france"};
+const LOC_KEY = "lt-location-v1";
+let LOC = {name:"القاهرة", lat:30.0444, lng:31.2357, tz:"Africa/Cairo", m:"egypt"};
+try{ const v = JSON.parse(localStorage.getItem(LOC_KEY) || "null"); if(v && Number.isFinite(v.lat) && Number.isFinite(v.lng) && v.tz && METHODS[v.m]){ new Intl.DateTimeFormat("en", {timeZone:v.tz}); LOC = v; } }catch(e){}
+let LAT = LOC.lat, LNG = LOC.lng, TZNAME = LOC.tz;
+function setLocation(v){
+  LOC = v; LAT = v.lat; LNG = v.lng; TZNAME = v.tz;
+  try{ localStorage.setItem(LOC_KEY, JSON.stringify(v)); }catch(e){}
+}
 const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
 const fixA=a=>a-360*Math.floor(a/360);
 const fixH=h=>h-24*Math.floor(h/24);
@@ -378,13 +439,19 @@ function prayerTimes(y,m,d,tz){
     return angleTime(ang,t,false);
   };
   const adj=h=>h+tz-LNG/15;
+  const M = METHODS[LOC.m] || METHODS.mwl;
+  const sr = angleTime(0.833,6/24,true), ma = angleTime(0.833,18/24,false);
+  // في خطوط العرض العالية قد لا تصل الشمس للزاوية: نستخدم سُبع الليل احتياطيًا
+  const night = 24 - (ma - sr);
+  const fbF = x => Number.isFinite(x) ? x : sr - night/7;
+  const fbI = x => Number.isFinite(x) ? x : ma + night/7;
   return {
-    fajr:adj(angleTime(19.5,5/24,true)),
+    fajr:adj(fbF(angleTime(M.f,5/24,true))),
     sunrise:adj(angleTime(0.833,6/24,true)),
     dhuhr:adj(midDay(12/24)),
     asr:adj(asr(13/24)),
     maghrib:adj(angleTime(0.833,18/24,false)),
-    isha:adj(angleTime(17.5,18/24,false))
+    isha:adj(M.im ? ma + M.im/60 : fbI(angleTime(M.i,18/24,false)))
   };
 }
 function cairoNow(){
@@ -815,6 +882,36 @@ function render(){
   document.getElementById("batch-note").textContent = "المتاح الآن " + nf.format(PAGES.length) + " صفحات من أول سورة البقرة (الآيات ١ – ٢٥٢، الجزأين الأول والثاني). باقي المصحف يُضاف تباعًا بنفس الطريقة.";
 }
 
+function cityLabel(){ return LOC.name + " · " + (METHODS[LOC.m] || METHODS.mwl).n; }
+function buildCity(){
+  const sel = document.getElementById("city-sel");
+  CITIES.forEach((c, i) => sel.append(mk("option", {"value":String(i)}, c[0])));
+  const custom = mk("option", {"value":"geo"}, "موقعي الحالي"); custom.hidden = true; sel.append(custom);
+  const sync = () => {
+    const i = CITIES.findIndex(c => c[0] === LOC.name);
+    if(i >= 0) sel.value = String(i); else { custom.hidden = false; custom.textContent = LOC.name; sel.value = "geo"; }
+    document.getElementById("city-name").textContent = "· " + LOC.name;
+    document.getElementById("city-note").textContent = "المواعيد محسوبة لـ" + cityLabel() + ".";
+  };
+  const apply = v => { setLocation(v); state = normalize(state); save(); render(); lastSig = sigNow(); sync(); };
+  sel.addEventListener("change", () => { if(sel.value === "geo") return; const c = CITIES[+sel.value]; apply({name:c[0], lat:c[1], lng:c[2], tz:c[3], m:c[4]}); say("تم ضبط المواعيد على " + c[0] + "."); });
+  document.getElementById("btn-geo").addEventListener("click", () => {
+    if(!navigator.geolocation){ say("المتصفح لا يدعم تحديد الموقع. اختر مدينتك من القائمة."); return; }
+    document.getElementById("city-note").textContent = "جارٍ تحديد موقعك…";
+    navigator.geolocation.getCurrentPosition(pos => {
+      let tz = "Africa/Cairo"; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; }catch(e){}
+      const lat = Math.round(pos.coords.latitude * 1e4) / 1e4, lng = Math.round(pos.coords.longitude * 1e4) / 1e4;
+      // أقرب مدينة معروفة لعرض اسمها وطريقة حسابها
+      let best = null, bd = Infinity;
+      CITIES.forEach(c => { const d = Math.hypot(c[1] - lat, (c[2] - lng) * Math.cos(rad(lat))); if(d < bd){ bd = d; best = c; } });
+      const near = best && bd < 0.6;
+      const m = (near ? best[4] : null) || TZ_METHOD[tz] || "mwl";
+      apply({name: near ? best[0] + " (موقعي)" : "موقعي الحالي", lat, lng, tz, m});
+      say("تم ضبط المواعيد على موقعك.");
+    }, () => { sync(); say("لم نتمكن من تحديد موقعك. اسمح بالوصول للموقع أو اختر مدينتك من القائمة."); }, {timeout:15000, maximumAge:3600000});
+  });
+  sync();
+}
 function buildAdj(){
   const g = document.getElementById("adj-grid");
   PRAYERS.forEach((name, k) => {
@@ -878,6 +975,7 @@ function sigNow(){ const g = gate(); return [g.cur, g.started, g.passed, state.d
 setInterval(() => { if(state.day !== today()){ state = normalize(state); save(); render(); lastSig = sigNow(); return; } const s = sigNow(); if(s !== lastSig){ lastSig = s; render(); } }, 15000);
 async function boot(){
   buildAdj();
+  buildCity();
   const local = readLocal();
   state = normalize(local || SEED);
   viewing = pageIndexOfBlock(state.next);
