@@ -1,4 +1,36 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="past-edit-v1">
+.ped-list{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.ped-list li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;border-bottom:1px solid rgba(212,166,70,.2);padding-bottom:6px}
+.ped-list li b{min-width:92px;font-weight:600}
+.ped-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(212,166,70,.45);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px}
+.ped-chip.m{opacity:.75;border-style:dashed}
+.ped-chip button{font:inherit;font-size:13px;line-height:1;border:0;background:transparent;color:inherit;cursor:pointer;padding:2px 6px;border-radius:999px}
+.ped-form{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}
+.ped-form select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid rgba(212,166,70,.4);background:#0B2C74;color:#F7F1E3;min-width:0;width:100%}
+.ped-form label{font-size:13px;display:flex;gap:6px;align-items:center}
+.ped-form .row{display:flex;gap:8px;flex-wrap:wrap}
+.ped-form .btn{font-size:14px;padding:8px 12px}
+.ped-ask{border:1px solid #D4A646;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}
+.ped-ask p{margin:0 0 8px}
+.ped-ask .row{display:flex;gap:8px;flex-wrap:wrap}
+.ped-ask .btn{font-size:13px;padding:7px 10px}
+</style>
+<style id="tabs-v1">
+.app-nav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;justify-content:space-around;gap:2px;
+  background:#021E5F;border-top:1px solid rgba(212,166,70,.45);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.app-nav button{flex:1 1 0;min-width:0;font:inherit;font-size:12px;line-height:1.2;color:#cfd6e6;background:transparent;border:0;border-radius:10px;
+  padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.app-nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app-nav button[aria-current="true"]{color:#D4A646;background:rgba(212,166,70,.12);font-weight:600}
+.app-nav button:focus-visible{outline:2px solid #D4A646;outline-offset:1px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px)) !important}
+[data-tab].tab-off{display:none !important}
+.st-more summary{cursor:pointer;font-size:14px;color:#D4A646;padding:4px 0}
+.st-seg{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:2px}
+.st-seg button{flex:0 0 auto;font:inherit;font-size:13px;border:1px solid rgba(212,166,70,.45);background:transparent;color:#F7F1E3;border-radius:999px;padding:6px 12px;cursor:pointer}
+.st-seg button[aria-selected="true"]{background:#D4A646;color:#021E5F;font-weight:600;border-color:#D4A646}
+</style>
+</head><body>
 <title>لا تهجروه</title>
 <meta name="theme-color" content="#021E5F"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="لا تهجروه"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
@@ -374,10 +406,109 @@ const BLOCKS = [
   {v:3, l:null, t:"البقرة ٢٤٠ – ٢٤٢", pages:[39], color:0},
   {v:3, l:null, t:"البقرة ٢٤٣ – ٢٤٥", pages:[39], color:1},
   {v:3, l:null, t:"البقرة ٢٤٦ – ٢٤٨", pages:[40], color:2},
-  {v:4, l:null, t:"البقرة ٢٤٩ – ٢٥٢", pages:[41], color:3}
+  {v:4, l:null, t:"البقرة ٢٤٩ – ٢٥٢", pages:[41], color:3},
+  {v:2, l:null, t:"البقرة ٢٥٣ – ٢٥٤", pages:[42], color:0},
+  {v:1, l:null, t:"البقرة ٢٥٥", pages:[42], color:1},
+  {v:2, l:null, t:"البقرة ٢٥٦ – ٢٥٧", pages:[42, 43], color:2},
+  {v:1, l:null, t:"البقرة ٢٥٨", pages:[43], color:3},
+  {v:2, l:null, t:"البقرة ٢٥٩ – ٢٦٠", pages:[43, 44], color:0},
+  {v:4, l:null, t:"البقرة ٢٦١ – ٢٦٤", pages:[44], color:1},
+  {v:2, l:null, t:"البقرة ٢٦٥ – ٢٦٦", pages:[45], color:2},
+  {v:3, l:null, t:"البقرة ٢٦٧ – ٢٦٩", pages:[45], color:3},
+  {v:2, l:null, t:"البقرة ٢٧٠ – ٢٧١", pages:[46], color:0},
+  {v:3, l:null, t:"البقرة ٢٧٢ – ٢٧٤", pages:[46], color:1},
+  {v:2, l:null, t:"البقرة ٢٧٥ – ٢٧٦", pages:[47], color:2},
+  {v:1, l:null, t:"البقرة ٢٧٧", pages:[47], color:0},
+  {v:4, l:null, t:"البقرة ٢٧٨ – ٢٨١", pages:[47], color:3},
+  {v:1, l:null, t:"البقرة ٢٨٢", pages:[48], color:0},
+  {v:1, l:null, t:"البقرة ٢٨٣", pages:[49], color:1},
+  {v:3, l:null, t:"البقرة ٢٨٤ – ٢٨٦", pages:[49], color:2},
+  {v:4, l:null, t:"آل عمران ١ – ٤", pages:[50], color:3},
+  {v:2, l:null, t:"آل عمران ٥ – ٦", pages:[50], color:0},
+  {v:3, l:null, t:"آل عمران ٧ – ٩", pages:[50], color:1},
+  {v:3, l:null, t:"آل عمران ١٠ – ١٢", pages:[51], color:2},
+  {v:1, l:null, t:"آل عمران ١٣", pages:[51], color:3},
+  {v:4, l:null, t:"آل عمران ١٤ – ١٧", pages:[51, 52], color:0},
+  {v:3, l:null, t:"آل عمران ١٨ – ٢٠", pages:[52], color:2},
+  {v:2, l:null, t:"آل عمران ٢١ – ٢٢", pages:[52], color:3},
+  {v:3, l:null, t:"آل عمران ٢٣ – ٢٥", pages:[53], color:0},
+  {v:2, l:null, t:"آل عمران ٢٦ – ٢٧", pages:[53], color:1},
+  {v:3, l:null, t:"آل عمران ٢٨ – ٣٠", pages:[53, 54], color:2},
+  {v:2, l:null, t:"آل عمران ٣١ – ٣٢", pages:[54], color:3},
+  {v:2, l:null, t:"آل عمران ٣٣ – ٣٤", pages:[54], color:0},
+  {v:3, l:null, t:"آل عمران ٣٥ – ٣٧", pages:[54], color:1},
+  {v:4, l:null, t:"آل عمران ٣٨ – ٤١", pages:[55], color:2},
+  {v:3, l:null, t:"آل عمران ٤٢ – ٤٤", pages:[55], color:3},
+  {v:3, l:null, t:"آل عمران ٤٥ – ٤٧", pages:[55, 56], color:0},
+  {v:2, l:null, t:"آل عمران ٤٨ – ٤٩", pages:[56], color:1},
+  {v:2, l:null, t:"آل عمران ٥٠ – ٥١", pages:[56], color:2},
+  {v:3, l:null, t:"آل عمران ٥٢ – ٥٤", pages:[56, 57], color:3},
+  {v:3, l:null, t:"آل عمران ٥٥ – ٥٧", pages:[57], color:0},
+  {v:4, l:null, t:"آل عمران ٥٨ – ٦١", pages:[57], color:1},
+  {v:2, l:null, t:"آل عمران ٦٢ – ٦٣", pages:[58], color:2},
+  {v:3, l:null, t:"آل عمران ٦٤ – ٦٦", pages:[58], color:3},
+  {v:2, l:null, t:"آل عمران ٦٧ – ٦٨", pages:[58], color:0},
+  {v:2, l:null, t:"آل عمران ٦٩ – ٧٠", pages:[58], color:1},
+  {v:2, l:null, t:"آل عمران ٧١ – ٧٢", pages:[59], color:2},
+  {v:2, l:null, t:"آل عمران ٧٣ – ٧٤", pages:[59], color:3},
+  {v:2, l:null, t:"آل عمران ٧٥ – ٧٦", pages:[59], color:0},
+  {v:2, l:null, t:"آل عمران ٧٧ – ٧٨", pages:[59, 60], color:1},
+  {v:2, l:null, t:"آل عمران ٧٩ – ٨٠", pages:[60], color:2},
+  {v:3, l:null, t:"آل عمران ٨١ – ٨٣", pages:[60], color:3},
+  {v:2, l:null, t:"آل عمران ٨٤ – ٨٥", pages:[61], color:0},
+  {v:4, l:null, t:"آل عمران ٨٦ – ٨٩", pages:[61], color:1},
+  {v:2, l:null, t:"آل عمران ٩٠ – ٩١", pages:[61], color:2},
+  {v:4, l:null, t:"آل عمران ٩٢ – ٩٥", pages:[62], color:3},
+  {v:2, l:null, t:"آل عمران ٩٦ – ٩٧", pages:[62], color:0},
+  {v:4, l:null, t:"آل عمران ٩٨ – ١٠١", pages:[62, 63], color:1},
+  {v:2, l:null, t:"آل عمران ١٠٢ – ١٠٣", pages:[63], color:2},
+  {v:5, l:null, t:"آل عمران ١٠٤ – ١٠٨", pages:[63], color:3},
+  {v:4, l:null, t:"آل عمران ١٠٩ – ١١٢", pages:[64], color:0},
+  {v:3, l:null, t:"آل عمران ١١٣ – ١١٥", pages:[64], color:1},
+  {v:2, l:null, t:"آل عمران ١١٦ – ١١٧", pages:[65], color:2},
+  {v:3, l:null, t:"آل عمران ١١٨ – ١٢٠", pages:[65], color:3},
+  {v:2, l:null, t:"آل عمران ١٢١ – ١٢٢", pages:[65, 66], color:0},
+  {v:7, l:null, t:"آل عمران ١٢٣ – ١٢٩", pages:[66], color:1},
+  {v:7, l:null, t:"آل عمران ١٣٠ – ١٣٦", pages:[66, 67], color:2},
+  {v:2, l:null, t:"آل عمران ١٣٧ – ١٣٨", pages:[67], color:3},
+  {v:6, l:null, t:"آل عمران ١٣٩ – ١٤٤", pages:[67, 68], color:0},
+  {v:4, l:null, t:"آل عمران ١٤٥ – ١٤٨", pages:[68], color:1},
+  {v:3, l:null, t:"آل عمران ١٤٩ – ١٥١", pages:[69], color:2},
+  {v:4, l:null, t:"آل عمران ١٥٢ – ١٥٥", pages:[69, 70], color:3},
+  {v:3, l:null, t:"آل عمران ١٥٦ – ١٥٨", pages:[70, 71], color:0},
+  {v:1, l:null, t:"آل عمران ١٥٩", pages:[71], color:1},
+  {v:1, l:null, t:"آل عمران ١٦٠", pages:[71], color:2},
+  {v:1, l:null, t:"آل عمران ١٦١", pages:[71], color:3},
+  {v:2, l:null, t:"آل عمران ١٦٢ – ١٦٣", pages:[71], color:0},
+  {v:1, l:null, t:"آل عمران ١٦٤", pages:[71], color:1},
+  {v:4, l:null, t:"آل عمران ١٦٥ – ١٦٨", pages:[71, 72], color:2},
+  {v:6, l:null, t:"آل عمران ١٦٩ – ١٧٤", pages:[72, 73], color:3},
+  {v:4, l:null, t:"آل عمران ١٧٥ – ١٧٨", pages:[73], color:0},
+  {v:1, l:null, t:"آل عمران ١٧٩", pages:[73], color:1},
+  {v:1, l:null, t:"آل عمران ١٨٠", pages:[73], color:2},
+  {v:4, l:null, t:"آل عمران ١٨١ – ١٨٤", pages:[74], color:3},
+  {v:1, l:null, t:"آل عمران ١٨٥", pages:[74], color:0},
+  {v:1, l:null, t:"آل عمران ١٨٦", pages:[74], color:1},
+  {v:1, l:null, t:"آل عمران ١٨٧", pages:[75], color:2},
+  {v:1, l:null, t:"آل عمران ١٨٨", pages:[75], color:3},
+  {v:7, l:null, t:"آل عمران ١٨٩ – ١٩٥", pages:[75, 76], color:0},
+  {v:3, l:null, t:"آل عمران ١٩٦ – ١٩٨", pages:[76], color:1},
+  {v:2, l:null, t:"آل عمران ١٩٩ – ٢٠٠", pages:[76], color:2},
+  {v:1, l:null, t:"النساء ١", pages:[77], color:3},
+  {v:3, l:null, t:"النساء ٢ – ٤", pages:[77], color:0},
+  {v:2, l:null, t:"النساء ٥ – ٦", pages:[77], color:1},
+  {v:2, l:null, t:"النساء ٧ – ٨", pages:[78], color:2},
+  {v:2, l:null, t:"النساء ٩ – ١٠", pages:[78], color:3},
+  {v:1, l:null, t:"النساء ١١", pages:[78], color:0},
+  {v:1, l:null, t:"النساء ١٢", pages:[79], color:1},
+  {v:2, l:null, t:"النساء ١٣ – ١٤", pages:[79], color:2},
+  {v:2, l:null, t:"النساء ١٥ – ١٦", pages:[80], color:3},
+  {v:2, l:null, t:"النساء ١٧ – ١٨", pages:[80], color:0},
+  {v:3, l:null, t:"النساء ١٩ – ٢١", pages:[80, 81], color:1},
+  {v:2, l:null, t:"النساء ٢٢ – ٢٣", pages:[81], color:2}
 ];
-const IMGS = {"2": "p/002.jpg", "3": "p/003.jpg", "4": "p/004.jpg", "5": "p/005.jpg", "6": "p/006.jpg", "7": "p/007.jpg", "8": "p/008.jpg", "9": "p/009.jpg", "10": "p/010.jpg", "11": "p/011.jpg", "12": "p/012.jpg", "13": "p/013.jpg", "14": "p/014.jpg", "15": "p/015.jpg", "16": "p/016.jpg", "17": "p/017.jpg", "18": "p/018.jpg", "19": "p/019.jpg", "20": "p/020.jpg", "21": "p/021.jpg", "22": "p/022.jpg", "23": "p/023.jpg", "24": "p/024.jpg", "25": "p/025.jpg", "26": "p/026.jpg", "27": "p/027.jpg", "28": "p/028.jpg", "29": "p/029.jpg", "30": "p/030.jpg", "31": "p/031.jpg", "32": "p/032.jpg", "33": "p/033.jpg", "34": "p/034.jpg", "35": "p/035.jpg", "36": "p/036.jpg", "37": "p/037.jpg", "38": "p/038.jpg", "39": "p/039.jpg", "40": "p/040.jpg", "41": "p/041.jpg"};
-const PAGES = Array.from({length:40}, (_,i) => i+2).map(n => ({n, img:IMGS[n]}));
+const IMGS = {"2": "p/002.jpg", "3": "p/003.jpg", "4": "p/004.jpg", "5": "p/005.jpg", "6": "p/006.jpg", "7": "p/007.jpg", "8": "p/008.jpg", "9": "p/009.jpg", "10": "p/010.jpg", "11": "p/011.jpg", "12": "p/012.jpg", "13": "p/013.jpg", "14": "p/014.jpg", "15": "p/015.jpg", "16": "p/016.jpg", "17": "p/017.jpg", "18": "p/018.jpg", "19": "p/019.jpg", "20": "p/020.jpg", "21": "p/021.jpg", "22": "p/022.jpg", "23": "p/023.jpg", "24": "p/024.jpg", "25": "p/025.jpg", "26": "p/026.jpg", "27": "p/027.jpg", "28": "p/028.jpg", "29": "p/029.jpg", "30": "p/030.jpg", "31": "p/031.jpg", "32": "p/032.jpg", "33": "p/033.jpg", "34": "p/034.jpg", "35": "p/035.jpg", "36": "p/036.jpg", "37": "p/037.jpg", "38": "p/038.jpg", "39": "p/039.jpg", "40": "p/040.jpg", "41": "p/041.jpg", "42": "p/042.jpg", "43": "p/043.jpg", "44": "p/044.jpg", "45": "p/045.jpg", "46": "p/046.jpg", "47": "p/047.jpg", "48": "p/048.jpg", "49": "p/049.jpg", "50": "p/050.jpg", "51": "p/051.jpg", "52": "p/052.jpg", "53": "p/053.jpg", "54": "p/054.jpg", "55": "p/055.jpg", "56": "p/056.jpg", "57": "p/057.jpg", "58": "p/058.jpg", "59": "p/059.jpg", "60": "p/060.jpg", "61": "p/061.jpg", "62": "p/062.jpg", "63": "p/063.jpg", "64": "p/064.jpg", "65": "p/065.jpg", "66": "p/066.jpg", "67": "p/067.jpg", "68": "p/068.jpg", "69": "p/069.jpg", "70": "p/070.jpg", "71": "p/071.jpg", "72": "p/072.jpg", "73": "p/073.jpg", "74": "p/074.jpg", "75": "p/075.jpg", "76": "p/076.jpg", "77": "p/077.jpg", "78": "p/078.jpg", "79": "p/079.jpg", "80": "p/080.jpg", "81": "p/081.jpg"};
+const PAGES = Array.from({length:80}, (_,i) => i+2).map(n => ({n, img:IMGS[n]}));
 const PRAYERS = ["سنة الفجر ٢","الفجر","الضحى","قبلية الظهر ٤","الظهر","بعدية الظهر ٢","قبلية العصر ٤","العصر","المغرب","سنة المغرب ٢","العشاء","سنة العشاء ٢","قيام الليل"];
 const NP = PRAYERS.length;
 const LAST = NP - 1;
@@ -752,6 +883,7 @@ function renderStats(){
   });
   vd.append(mk("p", {"class":"note"}, "مجموع آيات اليوم: " + nf.format(dtot.reduce((a, b) => a + b, 0)) + " آية."));
   el.append(vd);
+  renderPastEdit(el);
   const hm = mk("div"); const cn = cairoNow(); const mname = new Intl.DateTimeFormat("ar-EG", {timeZone:"UTC", month:"long", year:"numeric"}).format(new Date(Date.UTC(cn.y, cn.m - 1, 15))); hm.append(mk("h3", {}, "شهر " + mname + " (الأغمق = صلوات أكثر)"));
   const grid = mk("div", {"class":"heat"});
   ["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"].forEach(w => grid.append(mk("span", {"class":"wd"}, w)));
@@ -759,7 +891,7 @@ function renderStats(){
   for(let k = 0; k < lead; k++) grid.append(document.createElement("b"));
   for(let dd = 1; dd <= dim; dd++){ const d = cn.y + "-" + String(cn.m).padStart(2,"0") + "-" + String(dd).padStart(2,"0"); const i = document.createElement("i"); i.dataset.l = dn(d) ? String(Math.min(5, Math.ceil(dn(d) / need(d) * 5))) : "0"; i.textContent = nf.format(dd); if(d === t) i.className = "today"; else if(d > t) i.className = "future"; i.title = d + " · " + dn(d) + " / " + nf.format(need(d)); grid.append(i); }
   hm.append(grid); hm.append(mk("p", {"class":"note"}, "كل مربع يوم من أيام الشهر الحالي. لونه يغمق كلما سجّلت «قرأت» لصلوات أكثر في ذلك اليوم، والفاتح جدًا يعني لا شيء.")); el.append(hm);
-  const tb = mk("div"); tb.append(mk("h3", {}, "المقاطع: الآيات والحروف"));
+  const tb = mk("details", {"class":"st-more"}); tb.append(mk("summary", {}, "المقاطع: الآيات والحروف"));
   const tbl = mk("table", {"class":"stbl"});
   const hr = mk("tr"); ["المقطع", "الآيات", "الحروف", "مرات القراءة"].forEach(x => hr.append(mk("th", {}, x))); tbl.append(hr);
   BLOCKS.forEach((b, i) => { const tr = mk("tr"); [b.t, nf.format(b.v), b.l === null ? "—" : nf.format(b.l), nf.format(readH.filter(h => h.b === i).length)].forEach(x => tr.append(mk("td", {}, x))); tbl.append(tr); });
@@ -770,6 +902,108 @@ function renderStats(){
     statsArmed = false; state.hist = []; state.log = []; state.cycles = 0; state.next = 0; state.lastAct = null; state.prayers = dayPrayers(state.day); viewing = 0; save(); render(); say("تم تصفير الإحصاءات. وعاد المقطع التالي إلى أول البقرة.");
   });
   el.append(rs);
+  // تقسيم الإحصاءات لصفحات صغيرة
+  const kids = Array.from(el.children).slice(1);   // بعد العنوان
+  const grp = ["sum","pr","pr","day","edit","sum","all","all"];
+  const SUBS = [["sum","ملخص"],["pr","كل صلاة"],["day","يوم"],["edit","تعديل يوم سابق"],["all","المقاطع"]];
+  kids.forEach((k, j) => { k.dataset.sub = grp[j] || "all"; k.hidden = k.dataset.sub !== statsSub; });
+  const seg = mk("div", {"class":"st-seg", "role":"tablist"});
+  SUBS.forEach(([k, l]) => { const bt = mk("button", {"type":"button", "role":"tab", "aria-selected": String(k === statsSub)}, l); bt.addEventListener("click", () => { statsSub = k; renderStats(); }); seg.append(bt); });
+  el.children[0].after(seg);
+}
+let statsSub = "sum";
+// تعديل سجل يوم سابق: إضافة مقطع لصلاة أو حذف تسجيل
+let pedDay = "";
+const pedFmt = d => { try{ return new Intl.DateTimeFormat("ar-EG", {timeZone:"UTC", weekday:"long", day:"numeric", month:"long"}).format(new Date(d + "T12:00:00Z")); }catch(e){ return d; } };
+function pedSay(m){ const e = document.getElementById("ped-status"); if(e) e.textContent = m || ""; }
+function renderPastEdit(el){
+  const t = today(), y = addDays(t, -1);
+  if(!pedDay || pedDay > y) pedDay = y;
+  const H = state.hist || [];
+  const box = mk("div", {"id":"past-edit"});
+  const head = mk("div", {"class":"mhead"});
+  head.append(mk("h3", {}, "تعديل يوم سابق"));
+  const din = mk("input", {"type":"date", "value":pedDay, "max":y, "aria-label":"اليوم المراد تعديله"});
+  din.addEventListener("change", () => { if(din.value && din.value <= y){ pedDay = din.value; renderStats(); } });
+  head.append(din); box.append(head);
+  const isF = isFri(pedDay);
+  const nm = i => (i === 4 && isF) ? "الجمعة" : PRAYERS[i];
+  const ul = mk("ul", {"class":"ped-list"});
+  PRAYERS.forEach((p, i) => {
+    const li = mk("li"); li.append(mk("b", {}, nm(i)));
+    const E = H.map((h, k) => [h, k]).filter(([h]) => h.d === pedDay && h.p === i);
+    if(!E.length) li.append(mk("span", {"class":"note"}, "لا شيء"));
+    E.forEach(([h, k]) => {
+      const c = mk("span", {"class":"ped-chip" + (h.s === "m" ? " m" : "")}, h.s === "m" ? "فاتت" : BLOCKS[h.b].t);
+      const x = mk("button", {"type":"button", "aria-label":"حذف"}, "✕");
+      x.addEventListener("click", () => pedDel(k));
+      c.append(x); li.append(c);
+    });
+    ul.append(li);
+  });
+  box.append(ul);
+  const f = mk("div", {"class":"ped-form"});
+  const ps = mk("select", {"aria-label":"الصلاة"});
+  PRAYERS.forEach((p, i) => ps.append(mk("option", {"value":String(i)}, nm(i))));
+  const bs = mk("select", {"aria-label":"المقطع"});
+  BLOCKS.forEach((b, i) => { const o = mk("option", {"value":String(i)}, nf.format(i + 1) + ". " + b.t); if(i === state.next) o.selected = true; bs.append(o); });
+  const mv = mk("input", {"type":"checkbox"}); mv.checked = true;
+  const lab = mk("label"); lab.append(mv, document.createTextNode("لو اخترت «المقطع التالي» الحالي، انقل التالي لما بعده"));
+  const row = mk("div", {"class":"row"});
+  const add = mk("button", {"type":"button", "class":"btn primary"}, "أضف القراءة لهذا اليوم");
+  const miss = mk("button", {"type":"button", "class":"btn"}, "سجّل الصلاة فائتة");
+  add.addEventListener("click", () => pedAdd(+ps.value, +bs.value, mv.checked));
+  miss.addEventListener("click", () => pedMiss(+ps.value));
+  row.append(add, miss);
+  f.append(ps, bs, lab, row);
+  box.append(f);
+  const ask = mk("div", {"class":"ped-ask", "id":"ped-ask"}); ask.hidden = true; box.append(ask);
+  box.append(mk("p", {"class":"status", "id":"ped-status"}));
+  box.append(mk("p", {"class":"note"}, "اختار اليوم، وبعدين الصلاة والمقطع. أول قراءة لصلاة تتحسب قراءتها الأساسية، والباقي «قرأت أيضًا». لو الصلاة كانت مسجلة فائتة، الإضافة بتلغي «فاتت». ✕ يحذف أي تسجيل."));
+  el.append(box);
+}
+function pedAdd(i, b, move, how){
+  const d = pedDay; if(!d || d >= today()) return;
+  const H = state.hist;
+  const pn = (p, dd) => (p === 4 && isFri(dd)) ? "الجمعة" : PRAYERS[p];
+  if(!how){
+    let k = -1;
+    for(let z = H.length - 1; z >= 0; z--){ const h = H[z]; if(h.s === "d" && h.b === b && !(h.d === d && h.p === i)){ k = z; break; } }
+    if(k >= 0){
+      const h = H[k], ask = document.getElementById("ped-ask"); if(!ask) return;
+      ask.innerHTML = "";
+      ask.append(mk("p", {}, "«" + BLOCKS[b].t + "» متسجل قبل كده على صلاة " + pn(h.p, h.d) + " يوم " + pedFmt(h.d) + ". تعمل إيه؟"));
+      const r = mk("div", {"class":"row"});
+      const mvb = mk("button", {"type":"button", "class":"btn primary"}, "انقله لصلاة " + pn(i, d));
+      const twb = mk("button", {"type":"button", "class":"btn"}, "سجّله مرة تانية");
+      const cb = mk("button", {"type":"button", "class":"btn"}, "إلغاء");
+      mvb.addEventListener("click", () => { pedDel(k, true); pedAdd(i, b, move, "move"); });
+      twb.addEventListener("click", () => pedAdd(i, b, move, "twice"));
+      cb.addEventListener("click", () => { ask.innerHTML = ""; ask.hidden = true; });
+      r.append(mvb, twb, cb); ask.append(r); ask.hidden = false;
+      return;
+    }
+  }
+  for(let k = H.length - 1; k >= 0; k--) if(H[k].d === d && H[k].p === i && H[k].s === "m") H.splice(k, 1);
+  const main = H.some(h => h.d === d && h.p === i && h.s === "d" && !h.x);
+  const e = {d, p:i, s:"d", b}; if(main) e.x = 1; e.r = 1;
+  H.push(e);
+  let msg = (how === "move" ? "اتنقل «" : "أُضيف «") + BLOCKS[b].t + "» لصلاة " + ((i === 4 && isFri(d)) ? "الجمعة" : PRAYERS[i]) + " يوم " + pedFmt(d) + ".";
+  if(move && b === state.next){ advance(); viewing = pageIndexOfBlock(state.next); msg += " والمقطع التالي الآن «" + BLOCKS[state.next].t + "»."; }
+  save(); render(); pedSay(msg);
+}
+function pedMiss(i){
+  const d = pedDay; if(!d || d >= today()) return;
+  if(state.hist.some(h => h.d === d && h.p === i)){ pedSay("الصلاة دي عليها تسجيل في اليوم ده. احذفه بـ ✕ الأول."); return; }
+  state.hist.push({d, p:i, s:"m", b:state.next, r:1});
+  save(); render(); pedSay("سُجّلت صلاة " + PRAYERS[i] + " فائتة يوم " + pedFmt(d) + ".");
+}
+function pedDel(k, quiet){
+  const h = state.hist[k]; if(!h) return;
+  state.hist.splice(k, 1);
+  if(h.s === "d" && !h.x){ const n = state.hist.find(z => z.d === h.d && z.p === h.p && z.s === "d" && z.x); if(n) delete n.x; }
+  if(quiet) return;
+  save(); render(); pedSay("اتحذف التسجيل.");
 }
 let statsArmed = false;
 let statsMonth = "";
@@ -907,7 +1141,7 @@ function render(){
       pa.append(go);
     }
   }
-  document.getElementById("batch-note").textContent = "المتاح الآن " + nf.format(PAGES.length) + " صفحات من أول سورة البقرة (الآيات ١ – ٢٥٢، الجزأين الأول والثاني). باقي المصحف يُضاف تباعًا بنفس الطريقة.";
+  document.getElementById("batch-note").textContent = "المتاح الآن " + nf.format(PAGES.length) + " صفحة من أول سورة البقرة إلى سورة النساء ٢٣ (الأجزاء الأربعة الأولى). باقي المصحف يُضاف تباعًا بنفس الطريقة.";
 }
 
 function cityLabel(){ return LOC.name + " · " + (METHODS[LOC.m] || METHODS.mwl).n; }
@@ -1080,5 +1314,32 @@ async function boot(){
 boot();
 </script>
 
+<nav class="app-nav" id="app-nav" dir="rtl" aria-label="أقسام التطبيق"><button type="button" data-go="read"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6v13.5"/></svg><span>القراءة</span></button><button type="button" data-go="pray"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>الصلوات</span></button><button type="button" data-go="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>الإحصاءات</span></button><button type="button" data-go="bak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg><span>حفظ التقدّم</span></button></nav>
+<script>
+// تقسيم التطبيق لصفحات بشريط تحت
+const TAB_KEY = "lt-tab-v1";
+let curTab = "read";
+function tagTabs(){
+  const w = document.querySelector(".wrap"); if(!w) return;
+  const map = [["header","all"],["section.nextcard:not(.bk-card)","read"],["#panel","read"],["#bk-sec","rev"],["#stats","stats"],["section.backup","bak"],["#batch-note","bak"],["#save-note","bak"],["p.note:not([id])","bak"]];
+  map.forEach(([q, t]) => { const e = w.querySelector(":scope > " + q); if(e) e.dataset.tab = t; });
+  Array.from(w.children).forEach(e => {
+    if(e.dataset.tab) return;
+    if(e.querySelector("#tabs") || e.classList.contains("progress")) e.dataset.tab = "read";
+    else if(e.querySelector("#prayers")) e.dataset.tab = "pray";
+    else e.dataset.tab = "all";
+  });
+}
+function showTab(t, keepScroll){
+  curTab = t;
+  document.querySelectorAll(".wrap > [data-tab]").forEach(e => e.classList.toggle("tab-off", e.dataset.tab !== "all" && e.dataset.tab !== t));
+  document.querySelectorAll("#app-nav button").forEach(b => b.setAttribute("aria-current", b.dataset.go === t ? "true" : "false"));
+  try{ localStorage.setItem(TAB_KEY, t); }catch(e){}
+  if(!keepScroll) window.scrollTo(0, 0);
+}
+tagTabs();
+document.querySelectorAll("#app-nav button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.go)));
+(function(){ let t = "read"; try{ t = localStorage.getItem(TAB_KEY) || "read"; }catch(e){} if(!document.querySelector('#app-nav [data-go="' + t + '"]')) t = "read"; showTab(t, true); })();
+</script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}</script>
 </body></html>

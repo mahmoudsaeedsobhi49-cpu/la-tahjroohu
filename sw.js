@@ -1,7 +1,7 @@
 // لا تهجروه: خدمة تعمل بدون إنترنت بعد أول فتح
-const CACHE = "lahatahjroohu-v13";
+const CACHE = "lahatahjroohu-v14";
 const FILES = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png"]
-  .concat(Array.from({length: 40}, (_, i) => "./p/" + String(i + 2).padStart(3, "0") + ".jpg"));
+  .concat(Array.from({length: 80}, (_, i) => "./p/" + String(i + 2).padStart(3, "0") + ".jpg"));
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
