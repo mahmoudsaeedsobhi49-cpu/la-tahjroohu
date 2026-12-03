@@ -1369,5 +1369,5 @@ tagTabs();
 document.querySelectorAll("#app-nav button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.go)));
 (function(){ let t = "read"; try{ t = localStorage.getItem(TAB_KEY) || "read"; }catch(e){} if(!document.querySelector('#app-nav [data-go="' + t + '"]')) t = "read"; showTab(t, true); })();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}</script>
+<script>if("serviceWorker" in navigator){const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadSW&&!reloaded){reloaded=true;location.reload();}});window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});});}</script>
 </body></html>
