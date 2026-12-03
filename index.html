@@ -471,7 +471,8 @@ const BLOCKS = [
   {v:7, l:null, t:"آل عمران ١٢٣ – ١٢٩", pages:[66], color:1},
   {v:7, l:null, t:"آل عمران ١٣٠ – ١٣٦", pages:[66, 67], color:2},
   {v:2, l:null, t:"آل عمران ١٣٧ – ١٣٨", pages:[67], color:3},
-  {v:6, l:null, t:"آل عمران ١٣٩ – ١٤٤", pages:[67, 68], color:0},
+  {v:3, l:null, t:"آل عمران ١٣٩ – ١٤١", pages:[67, 68], color:0},
+  {v:3, l:null, t:"آل عمران ١٤٢ – ١٤٤", pages:[68], color:2},
   {v:4, l:null, t:"آل عمران ١٤٥ – ١٤٨", pages:[68], color:1},
   {v:3, l:null, t:"آل عمران ١٤٩ – ١٥١", pages:[69], color:2},
   {v:4, l:null, t:"آل عمران ١٥٢ – ١٥٥", pages:[69, 70], color:3},
@@ -637,7 +638,7 @@ const fmtMin = m => { m = ((m % 1440) + 1440) % 1440; return nf2.format(Math.flo
 
 function blocksOnPage(n){ const r = []; BLOCKS.forEach((b,i) => { if(b.pages.includes(n)) r.push(i); }); return r; }
 function pageIndexOfBlock(i){ return PAGES.findIndex(p => p.n === BLOCKS[i].pages[0]); }
-function fresh(){ return {next:0, cycles:0, day:today(), prayers:dayPrayers(today()), log:[], hist:null, adj:PRAYERS.map(() => 0), ver:4}; }
+function fresh(){ return {next:0, cycles:0, day:today(), prayers:dayPrayers(today()), log:[], hist:null, adj:PRAYERS.map(() => 0), ver:5}; }
 let state = fresh();
 const SEED = null;   // نسخة عامة: كل مستخدم يبدأ من أول البقرة على جهازه
 let viewing = 0;          // index into PAGES
@@ -651,7 +652,8 @@ function remap(arr, len, map, fill){
 }
 function upgrade(s){
   // 5 خانات (قديم) -> 7 -> 12
-  if(!s || s.ver === 4) return s;
+  if(!s || s.ver === 5) return s;
+  if(s.ver === 4) return up45(s);
   const o = JSON.parse(JSON.stringify(s));
   let hasHist = Array.isArray(o.hist);
   if(!o.ver){
@@ -673,6 +675,16 @@ function upgrade(s){
   if(Array.isArray(o.hist)) o.hist = o.hist.map(h => Object.assign({}, h, {p: sh(h.p)}));
   if(o.lastAct && typeof o.lastAct.p === "number") o.lastAct = Object.assign({}, o.lastAct, {p: sh(o.lastAct.p)});
   o.ver = 4;
+  return up45(o);
+}
+// ver 4 -> 5: تقسيم «آل عمران ١٣٩ – ١٤٤» إلى ١٣٩–١٤١ و١٤٢–١٤٤، فتتحرك فهارس المقاطع بعده خانة واحدة
+const SPLIT2_OLD = 152;
+function up45(s){
+  const o = JSON.parse(JSON.stringify(s));
+  const mb = k => (typeof k === "number" && k > SPLIT2_OLD ? k + 1 : k);
+  if(typeof o.next === "number") o.next = mb(o.next);
+  if(Array.isArray(o.hist)) o.hist = o.hist.map(h => Object.assign({}, h, {b: mb(h.b)}));
+  o.ver = 5;
   return o;
 }
 function normalize(s){
