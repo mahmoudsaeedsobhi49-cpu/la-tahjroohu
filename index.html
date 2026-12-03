@@ -905,7 +905,7 @@ function renderStats(){
   // تقسيم الإحصاءات لصفحات صغيرة
   const kids = Array.from(el.children).slice(1);   // بعد العنوان
   const grp = ["sum","pr","pr","day","edit","sum","all","all"];
-  const SUBS = [["sum","ملخص"],["pr","كل صلاة"],["day","يوم"],["edit","تعديل يوم سابق"],["all","المقاطع"]];
+  const SUBS = [["sum","ملخص"],["pr","كل صلاة"],["day","يوم"],["edit","تعديل صلاة"],["all","المقاطع"]];
   kids.forEach((k, j) => { k.dataset.sub = grp[j] || "all"; k.hidden = k.dataset.sub !== statsSub; });
   const seg = mk("div", {"class":"st-seg", "role":"tablist"});
   SUBS.forEach(([k, l]) => { const bt = mk("button", {"type":"button", "role":"tab", "aria-selected": String(k === statsSub)}, l); bt.addEventListener("click", () => { statsSub = k; renderStats(); }); seg.append(bt); });
@@ -917,19 +917,21 @@ let pedDay = "";
 const pedFmt = d => { try{ return new Intl.DateTimeFormat("ar-EG", {timeZone:"UTC", weekday:"long", day:"numeric", month:"long"}).format(new Date(d + "T12:00:00Z")); }catch(e){ return d; } };
 function pedSay(m){ const e = document.getElementById("ped-status"); if(e) e.textContent = m || ""; }
 function renderPastEdit(el){
-  const t = today(), y = addDays(t, -1);
-  if(!pedDay || pedDay > y) pedDay = y;
+  const t = today(), y = t;
+  if(!pedDay || pedDay > t) pedDay = t;
   const H = state.hist || [];
   const box = mk("div", {"id":"past-edit"});
   const head = mk("div", {"class":"mhead"});
-  head.append(mk("h3", {}, "تعديل يوم سابق"));
+  head.append(mk("h3", {}, "تعديل صلاة"));
   const din = mk("input", {"type":"date", "value":pedDay, "max":y, "aria-label":"اليوم المراد تعديله"});
   din.addEventListener("change", () => { if(din.value && din.value <= y){ pedDay = din.value; renderStats(); } });
   head.append(din); box.append(head);
   const isF = isFri(pedDay);
   const nm = i => (i === 4 && isF) ? "الجمعة" : PRAYERS[i];
+  const OK = PRAYERS.map((p, i) => pedAllowed(pedDay, i));
   const ul = mk("ul", {"class":"ped-list"});
   PRAYERS.forEach((p, i) => {
+    if(!OK[i]) return;
     const li = mk("li"); li.append(mk("b", {}, nm(i)));
     const E = H.map((h, k) => [h, k]).filter(([h]) => h.d === pedDay && h.p === i);
     if(!E.length) li.append(mk("span", {"class":"note"}, "لا شيء"));
@@ -944,13 +946,14 @@ function renderPastEdit(el){
   box.append(ul);
   const f = mk("div", {"class":"ped-form"});
   const ps = mk("select", {"aria-label":"الصلاة"});
-  PRAYERS.forEach((p, i) => ps.append(mk("option", {"value":String(i)}, nm(i))));
+  PRAYERS.forEach((p, i) => { if(OK[i]) ps.append(mk("option", {"value":String(i)}, nm(i))); });
+  if(!ps.options.length) ps.append(mk("option", {"value":"-1"}, "لسه مفيش صلاة دخل وقتها النهارده"));
   const bs = mk("select", {"aria-label":"المقطع"});
   BLOCKS.forEach((b, i) => { const o = mk("option", {"value":String(i)}, nf.format(i + 1) + ". " + b.t); if(i === state.next) o.selected = true; bs.append(o); });
   const mv = mk("input", {"type":"checkbox"}); mv.checked = true;
   const lab = mk("label"); lab.append(mv, document.createTextNode("لو اخترت «المقطع التالي» الحالي، انقل التالي لما بعده"));
   const row = mk("div", {"class":"row"});
-  const add = mk("button", {"type":"button", "class":"btn primary"}, "أضف القراءة لهذا اليوم");
+  const add = mk("button", {"type":"button", "class":"btn primary"}, "أضف القراءة للصلاة دي");
   const miss = mk("button", {"type":"button", "class":"btn"}, "سجّل الصلاة فائتة");
   add.addEventListener("click", () => pedAdd(+ps.value, +bs.value, mv.checked));
   miss.addEventListener("click", () => pedMiss(+ps.value));
@@ -959,11 +962,23 @@ function renderPastEdit(el){
   box.append(f);
   const ask = mk("div", {"class":"ped-ask", "id":"ped-ask"}); ask.hidden = true; box.append(ask);
   box.append(mk("p", {"class":"status", "id":"ped-status"}));
-  box.append(mk("p", {"class":"note"}, "اختار اليوم، وبعدين الصلاة والمقطع. أول قراءة لصلاة تتحسب قراءتها الأساسية، والباقي «قرأت أيضًا». لو الصلاة كانت مسجلة فائتة، الإضافة بتلغي «فاتت». ✕ يحذف أي تسجيل."));
+  box.append(mk("p", {"class":"note"}, "اختار اليوم، وبعدين الصلاة والمقطع. في النهارده بتظهر الصلوات اللي دخل وقتها بس (ومعاها سننها). أول قراءة لصلاة تتحسب قراءتها الأساسية، والباقي «قرأت أيضًا». لو الصلاة كانت مسجلة فائتة، الإضافة بتلغي «فاتت». ✕ يحذف أي تسجيل."));
   el.append(box);
 }
+function pedAllowed(d, i){
+  if(i < 0 || i >= NP) return false;
+  if(i === 3 && isFri(d)) return false;
+  if(d < today()) return true;
+  if(d > today()) return false;
+  const s = schedule(); return s.now >= s.mins[i];
+}
+function pedSync(d, i){
+  if(d !== state.day || !Array.isArray(state.prayers)) return;
+  const E = state.hist.filter(h => h.d === d && h.p === i);
+  state.prayers[i] = E.some(h => h.s === "d") ? "done" : E.some(h => h.s === "m") ? "missed" : null;
+}
 function pedAdd(i, b, move, how){
-  const d = pedDay; if(!d || d >= today()) return;
+  const d = pedDay; if(!d || !pedAllowed(d, i)){ pedSay("وقت الصلاة دي لسه ما دخلش."); return; }
   const H = state.hist;
   const pn = (p, dd) => (p === 4 && isFri(dd)) ? "الجمعة" : PRAYERS[p];
   if(!how){
@@ -987,21 +1002,22 @@ function pedAdd(i, b, move, how){
   for(let k = H.length - 1; k >= 0; k--) if(H[k].d === d && H[k].p === i && H[k].s === "m") H.splice(k, 1);
   const main = H.some(h => h.d === d && h.p === i && h.s === "d" && !h.x);
   const e = {d, p:i, s:"d", b}; if(main) e.x = 1; e.r = 1;
-  H.push(e);
+  H.push(e); pedSync(d, i);
   let msg = (how === "move" ? "اتنقل «" : "أُضيف «") + BLOCKS[b].t + "» لصلاة " + ((i === 4 && isFri(d)) ? "الجمعة" : PRAYERS[i]) + " يوم " + pedFmt(d) + ".";
   if(move && b === state.next){ advance(); viewing = pageIndexOfBlock(state.next); msg += " والمقطع التالي الآن «" + BLOCKS[state.next].t + "»."; }
   save(); render(); pedSay(msg);
 }
 function pedMiss(i){
-  const d = pedDay; if(!d || d >= today()) return;
+  const d = pedDay; if(!d || !pedAllowed(d, i)){ pedSay("وقت الصلاة دي لسه ما دخلش."); return; }
   if(state.hist.some(h => h.d === d && h.p === i)){ pedSay("الصلاة دي عليها تسجيل في اليوم ده. احذفه بـ ✕ الأول."); return; }
-  state.hist.push({d, p:i, s:"m", b:state.next, r:1});
+  state.hist.push({d, p:i, s:"m", b:state.next, r:1}); pedSync(d, i);
   save(); render(); pedSay("سُجّلت صلاة " + PRAYERS[i] + " فائتة يوم " + pedFmt(d) + ".");
 }
 function pedDel(k, quiet){
   const h = state.hist[k]; if(!h) return;
   state.hist.splice(k, 1);
   if(h.s === "d" && !h.x){ const n = state.hist.find(z => z.d === h.d && z.p === h.p && z.s === "d" && z.x); if(n) delete n.x; }
+  pedSync(h.d, h.p);
   if(quiet) return;
   save(); render(); pedSay("اتحذف التسجيل.");
 }

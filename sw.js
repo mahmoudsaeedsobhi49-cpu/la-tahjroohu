@@ -1,5 +1,5 @@
 // لا تهجروه: خدمة تعمل بدون إنترنت بعد أول فتح
-const CACHE = "lahatahjroohu-v14";
+const CACHE = "lahatahjroohu-v15";
 const FILES = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png"]
   .concat(Array.from({length: 80}, (_, i) => "./p/" + String(i + 2).padStart(3, "0") + ".jpg"));
 
